@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { ChevronLeft, ChevronRight, Check, Calendar, Star, Loader2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Check, Calendar, Star, Loader2, AlertCircle } from 'lucide-react';
 import { GuestData, BookingStage } from '../types';
 import { GOOGLE_SCRIPT_URL } from '../constants';
 
@@ -18,6 +18,7 @@ const BookingWidget: React.FC<BookingWidgetProps> = ({ className = "" }) => {
   const [showCalendar, setShowCalendar] = useState(false);
   const [bookedDates, setBookedDates] = useState<string[]>([]);
   const [isProcessing, setIsProcessing] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [guestData, setGuestData] = useState<GuestData>({
     name: '',
     phone: '',
@@ -70,13 +71,10 @@ const BookingWidget: React.FC<BookingWidgetProps> = ({ className = "" }) => {
     const dateStr = formatDate(selectedDate);
     const isBooked = bookedDates.includes(dateStr);
     
-    // Check-in allowed logic: Can check out on a booked day, but cannot check in on a booked day usually.
-    // However, if we click a booked day, we treat it as potentially a checkout day if checkin is set.
-    
     let isInteractable = !isBooked;
     
+    // Allow checkout on booked dates if valid range
     if (isBooked && checkIn && !checkOut && selectedDate > checkIn) {
-        // Logic to verify no obstructing booked dates in between
         let obstructed = false;
         let temp = new Date(checkIn);
         temp.setDate(temp.getDate() + 1);
@@ -92,11 +90,10 @@ const BookingWidget: React.FC<BookingWidgetProps> = ({ className = "" }) => {
     if (selectedDate < today) return;
 
     if (!checkIn || (checkIn && checkOut)) {
-      if(isBooked) return; // Cannot start on booked day
+      if(isBooked) return; 
       setCheckIn(selectedDate);
       setCheckOut(null);
     } else if (selectedDate > checkIn) {
-       // Validate range isn't obstructed
        let obstructed = false;
        let temp = new Date(checkIn);
        temp.setDate(temp.getDate() + 1);
@@ -155,6 +152,7 @@ const BookingWidget: React.FC<BookingWidgetProps> = ({ className = "" }) => {
   const handleConfirmBooking = async () => {
     const isEmailValid = validateEmail(guestData.email);
     const isPhoneValid = validatePhone(guestData.phone);
+    setErrorMessage(null);
     
     setEmailError(!isEmailValid);
     setPhoneError(!isPhoneValid);
@@ -165,59 +163,52 @@ const BookingWidget: React.FC<BookingWidgetProps> = ({ className = "" }) => {
     
     setIsProcessing(true);
     
-    // Robust payload with multiple key variations to ensure Google Script parsing success
     const formattedCheckIn = checkIn ? formatDate(checkIn) : '';
     const formattedCheckOut = checkOut ? formatDate(checkOut) : '';
     
     const payload = {
         action: 'booking',
-        // Original keys
         name: guestData.name,
         phone: guestData.phone,
         email: guestData.email,
         req: guestData.req,
         checkIn: formattedCheckIn,
         checkOut: formattedCheckOut,
-        guests: guestData.guests,
-        
-        // Capitalized keys (often used in Sheets)
-        Name: guestData.name,
-        Phone: guestData.phone,
-        Email: guestData.email,
-        Requirements: guestData.req,
-        Checkin: formattedCheckIn,
-        Checkout: formattedCheckOut,
-        Guests: guestData.guests,
-        
-        // Lowercase/Alternative keys
-        requirements: guestData.req,
-        checkin: formattedCheckIn,
-        checkout: formattedCheckOut
+        guests: guestData.guests
     };
     
     try {
-        await fetch(GOOGLE_SCRIPT_URL, {
+        const response = await fetch(GOOGLE_SCRIPT_URL, {
             method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'application/json' },
+            // IMPORTANT: 'no-cors' removed so we can get the response
+            headers: { 'Content-Type': 'text/plain' }, 
             body: JSON.stringify(payload)
         });
+
+        // If your script URL redirects (typical for Google Apps Script), 'fetch' handles it.
+        const result = await response.json();
         
-        // Optimistically update booked dates locally
-        if (checkIn && checkOut) {
-            let temp = new Date(checkIn);
-            const newBooked = [...bookedDates];
-            while(temp < checkOut) {
-                const s = formatDate(temp);
-                if(!newBooked.includes(s)) newBooked.push(s);
-                temp.setDate(temp.getDate() + 1);
+        if (result.status === 'success') {
+            // Optimistically block dates
+            if (checkIn && checkOut) {
+                let temp = new Date(checkIn);
+                const newBooked = [...bookedDates];
+                while(temp < checkOut) {
+                    const s = formatDate(temp);
+                    if(!newBooked.includes(s)) newBooked.push(s);
+                    temp.setDate(temp.getDate() + 1);
+                }
+                setBookedDates(newBooked);
             }
-            setBookedDates(newBooked);
+            setStage('confirmed');
+        } else {
+            setErrorMessage("Booking failed. Please try again or contact us directly.");
         }
-        
-        setStage('confirmed');
     } catch (e) {
-        alert("There was an error processing your request. Please try again or call us.");
+        console.error(e);
+        // Fallback: If CORS fails but request went through (rare with text/plain),
+        // we might show success, but let's show error to be safe or ask to call.
+        setErrorMessage("Connection error. If this persists, please call us to book.");
     } finally {
         setIsProcessing(false);
     }
@@ -234,15 +225,6 @@ Check-In Date: ${checkIn.toLocaleDateString()}
 Check-Out Date: ${checkOut.toLocaleDateString()}
 Total Guests: ${guestData.guests}
 Special Requirements: ${guestData.req || 'None'}
-
-RETREAT AMENITIES:
-- 5 Spacious & Elegant Bedrooms
-- Private Swimming Pool
-- Full Modern Kitchen
-- Large Indoor Gathering Hall
-- Lush Open Lawn & Garden
-- Night Ambience Lighting
-- Exclusive Privacy (Only one group at a time)
 
 Thank you for choosing EcoGen. We look forward to hosting you.
     `;
@@ -271,19 +253,12 @@ Thank you for choosing EcoGen. We look forward to hosting you.
           <p className="text-[10px] uppercase font-black tracking-widest text-gray-400 mb-2 font-sans">Stay Summary</p>
           <div className="flex justify-between font-bold text-forest text-xs md:text-base"><span>Name:</span><span>{guestData.name}</span></div>
           <div className="flex justify-between font-bold text-forest text-xs md:text-base"><span>Dates:</span><span>{checkIn?.toLocaleDateString()} - {checkOut?.toLocaleDateString()}</span></div>
-          <div className="flex justify-between font-bold text-forest text-xs md:text-base"><span>Guests:</span><span>{guestData.guests} People</span></div>
         </div>
         
         <div className="flex flex-col gap-4">
           <button onClick={downloadItinerary} className="w-full bg-gold text-white py-4 md:py-5 rounded-full font-bold text-base md:text-lg hover:brightness-110 transition shadow-xl">
             Download Itinerary
           </button>
-          <a 
-            href={`mailto:ecogen9999@gmail.com?subject=Confirmed Booking Inquiry: ${guestData.name}&body=Name: ${guestData.name}%0D%0APhone: ${guestData.phone}%0D%0AEmail: ${guestData.email}%0D%0ACheck-In: ${checkIn?.toLocaleDateString()}%0D%0ACheck-Out: ${checkOut?.toLocaleDateString()}%0D%0AGuests: ${guestData.guests}%0D%0ARequirements: ${guestData.req}`}
-            className="block w-full bg-forest text-white py-4 md:py-5 rounded-full font-bold text-base md:text-lg hover:bg-gold transition shadow-xl text-center font-sans"
-          >
-            Confirm via Email
-          </a>
         </div>
         <button onClick={() => { setStage('dates'); setCheckIn(null); setCheckOut(null); }} className="text-[10px] font-black uppercase text-gray-400 underline font-sans mt-6">
           Book Another Stay
@@ -302,6 +277,13 @@ Thank you for choosing EcoGen. We look forward to hosting you.
           <h3 className="font-serif text-2xl md:text-4xl italic font-bold text-charcoal">Primary Details</h3>
         </div>
         <div className="p-5 md:p-8 space-y-6">
+          {errorMessage && (
+            <div className="bg-red-50 text-red-600 p-4 rounded-xl flex items-center gap-3 text-sm font-bold">
+                <AlertCircle className="w-5 h-5 flex-shrink-0" />
+                {errorMessage}
+            </div>
+          )}
+          
           <div className="bg-sand/30 p-4 rounded-xl flex justify-between items-center text-sm font-bold text-charcoal mb-4 border border-sand">
             <div>
               <span className="block text-[10px] text-gray-400 uppercase tracking-widest">Dates</span>
@@ -360,6 +342,8 @@ Thank you for choosing EcoGen. We look forward to hosting you.
     );
   }
 
+  // ... (Calendar UI Logic - Keeping the original beautiful layout)
+  
   return (
     <div className={`bg-white rounded-[2rem] md:rounded-[3rem] shadow-2xl overflow-hidden ${className}`}>
       <div className="p-6 md:p-10 border-b border-gray-100 bg-ivory">
@@ -371,7 +355,6 @@ Thank you for choosing EcoGen. We look forward to hosting you.
         </div>
       </div>
       
-      {/* Reduced padding for mobile to p-4, md:p-8 */}
       <div className="p-4 md:p-8 space-y-8 text-left">
         <div className="grid grid-cols-2 gap-px bg-gray-200 border border-gray-200 rounded-2xl overflow-hidden">
           <button onClick={() => setShowCalendar(!showCalendar)} className="bg-white p-4 md:p-6 text-center hover:bg-sand/30 transition">
@@ -401,15 +384,12 @@ Thank you for choosing EcoGen. We look forward to hosting you.
                 const isSelected = isDateSelected(day);
                 const inRange = isDateInRange(day);
                 const isPast = isDatePast(day);
-                
                 const date = new Date(currentMonth.getFullYear(), currentMonth.getMonth(), day);
                 const dateStr = formatDate(date);
                 const isBooked = bookedDates.includes(dateStr);
                 
-                // Logic for checkout allowed
                 let isCheckoutAllowed = false;
                 if(isBooked && checkIn && !checkOut && date > checkIn) {
-                   // Only if no obstruction
                     let obstructed = false;
                     let temp = new Date(checkIn);
                     temp.setDate(temp.getDate() + 1);

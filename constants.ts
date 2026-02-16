@@ -1,6 +1,6 @@
 import { EventItem, Review } from './types';
 
-export const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyzwk1Acwcv8y5NTXbpbG-CmhRYKPZHbl__Xen5Xy2aVv5gC_EE0g31CIfgVgQjSXP0/exec';
+export const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwQpCdq-BL5WSk1ZghuDkJ03wIiMhI81Xa2cuSWj_Jtiuezzlz_q08P6psNhCfZbpgn/exec';
 
 export const EVENTS_DATA: EventItem[] = [
   {
