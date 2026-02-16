@@ -165,15 +165,34 @@ const BookingWidget: React.FC<BookingWidgetProps> = ({ className = "" }) => {
     
     setIsProcessing(true);
     
+    // Robust payload with multiple key variations to ensure Google Script parsing success
+    const formattedCheckIn = checkIn ? formatDate(checkIn) : '';
+    const formattedCheckOut = checkOut ? formatDate(checkOut) : '';
+    
     const payload = {
         action: 'booking',
+        // Original keys
         name: guestData.name,
         phone: guestData.phone,
         email: guestData.email,
         req: guestData.req,
-        checkIn: checkIn ? formatDate(checkIn) : '',
-        checkOut: checkOut ? formatDate(checkOut) : '',
-        guests: guestData.guests
+        checkIn: formattedCheckIn,
+        checkOut: formattedCheckOut,
+        guests: guestData.guests,
+        
+        // Capitalized keys (often used in Sheets)
+        Name: guestData.name,
+        Phone: guestData.phone,
+        Email: guestData.email,
+        Requirements: guestData.req,
+        Checkin: formattedCheckIn,
+        Checkout: formattedCheckOut,
+        Guests: guestData.guests,
+        
+        // Lowercase/Alternative keys
+        requirements: guestData.req,
+        checkin: formattedCheckIn,
+        checkout: formattedCheckOut
     };
     
     try {
