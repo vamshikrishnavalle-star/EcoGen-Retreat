@@ -242,17 +242,17 @@ Thank you for choosing EcoGen. We look forward to hosting you.
 
   if (stage === 'confirmed') {
     return (
-      <div className={`bg-white rounded-[2rem] md:rounded-[3rem] shadow-2xl overflow-hidden p-8 md:p-12 text-center animate-in fade-in zoom-in duration-500 ${className}`}>
-        <div className="w-20 h-20 bg-forest/10 rounded-full flex items-center justify-center mx-auto mb-4 animate-bounce">
-          <Check className="text-forest w-10 h-10" />
+      <div className={`bg-white rounded-[2rem] md:rounded-[3rem] shadow-2xl overflow-hidden p-6 md:p-12 text-center animate-in fade-in zoom-in duration-500 ${className}`}>
+        <div className="w-16 h-16 md:w-20 md:h-20 bg-forest/10 rounded-full flex items-center justify-center mx-auto mb-4 animate-bounce">
+          <Check className="text-forest w-8 h-8 md:w-10 md:h-10" />
         </div>
-        <h3 className="font-serif text-3xl md:text-4xl italic font-bold text-charcoal mb-8">Booking Request Sent!</h3>
+        <h3 className="font-serif text-2xl md:text-4xl italic font-bold text-charcoal mb-6 md:mb-8">Booking Request Sent!</h3>
         
-        <div className="bg-sand/20 p-6 md:p-8 rounded-[2rem] text-left border border-forest/10 space-y-4 mb-8">
+        <div className="bg-sand/20 p-5 md:p-8 rounded-[2rem] text-left border border-forest/10 space-y-4 mb-8">
           <p className="text-[10px] uppercase font-black tracking-widest text-gray-400 mb-2 font-sans">Stay Summary</p>
-          <div className="flex justify-between font-bold text-forest text-sm md:text-base"><span>Name:</span><span>{guestData.name}</span></div>
-          <div className="flex justify-between font-bold text-forest text-sm md:text-base"><span>Dates:</span><span>{checkIn?.toLocaleDateString()} - {checkOut?.toLocaleDateString()}</span></div>
-          <div className="flex justify-between font-bold text-forest text-sm md:text-base"><span>Guests:</span><span>{guestData.guests} People</span></div>
+          <div className="flex justify-between font-bold text-forest text-xs md:text-base"><span>Name:</span><span>{guestData.name}</span></div>
+          <div className="flex justify-between font-bold text-forest text-xs md:text-base"><span>Dates:</span><span>{checkIn?.toLocaleDateString()} - {checkOut?.toLocaleDateString()}</span></div>
+          <div className="flex justify-between font-bold text-forest text-xs md:text-base"><span>Guests:</span><span>{guestData.guests} People</span></div>
         </div>
         
         <div className="flex flex-col gap-4">
@@ -276,13 +276,13 @@ Thank you for choosing EcoGen. We look forward to hosting you.
   if (stage === 'details') {
     return (
       <div className={`bg-white rounded-[2rem] md:rounded-[3rem] shadow-2xl overflow-hidden ${className}`}>
-        <div className="p-8 md:p-10 border-b border-gray-100 bg-ivory">
+        <div className="p-6 md:p-10 border-b border-gray-100 bg-ivory">
           <button onClick={() => setStage('dates')} className="text-[10px] font-black uppercase text-gray-400 flex items-center gap-2 mb-2 hover:text-forest transition-colors">
             <ChevronLeft className="w-3 h-3" /> Back
           </button>
-          <h3 className="font-serif text-3xl md:text-4xl italic font-bold text-charcoal">Primary Details</h3>
+          <h3 className="font-serif text-2xl md:text-4xl italic font-bold text-charcoal">Primary Details</h3>
         </div>
-        <div className="p-6 md:p-8 space-y-6">
+        <div className="p-5 md:p-8 space-y-6">
           <div className="bg-sand/30 p-4 rounded-xl flex justify-between items-center text-sm font-bold text-charcoal mb-4 border border-sand">
             <div>
               <span className="block text-[10px] text-gray-400 uppercase tracking-widest">Dates</span>
@@ -297,7 +297,7 @@ Thank you for choosing EcoGen. We look forward to hosting you.
           <input 
             type="text" 
             placeholder="Full Name" 
-            className="w-full border border-gray-200 p-4 rounded-xl outline-none font-semibold focus:border-forest focus:ring-4 focus:ring-forest/5 transition-all bg-white"
+            className="w-full border border-gray-200 p-3 md:p-4 rounded-xl outline-none font-semibold focus:border-forest focus:ring-4 focus:ring-forest/5 transition-all bg-white"
             value={guestData.name}
             onChange={(e) => setGuestData({...guestData, name: e.target.value})}
           />
@@ -305,7 +305,7 @@ Thank you for choosing EcoGen. We look forward to hosting you.
             <input 
               type="tel" 
               placeholder="Mobile Number" 
-              className="w-full border border-gray-200 p-4 rounded-xl outline-none font-semibold focus:border-forest focus:ring-4 focus:ring-forest/5 transition-all bg-white"
+              className="w-full border border-gray-200 p-3 md:p-4 rounded-xl outline-none font-semibold focus:border-forest focus:ring-4 focus:ring-forest/5 transition-all bg-white"
               value={guestData.phone}
               onChange={(e) => setGuestData({...guestData, phone: e.target.value})}
             />
@@ -315,7 +315,7 @@ Thank you for choosing EcoGen. We look forward to hosting you.
             <input 
               type="email" 
               placeholder="Email Address" 
-              className="w-full border border-gray-200 p-4 rounded-xl outline-none font-semibold focus:border-forest focus:ring-4 focus:ring-forest/5 transition-all bg-white"
+              className="w-full border border-gray-200 p-3 md:p-4 rounded-xl outline-none font-semibold focus:border-forest focus:ring-4 focus:ring-forest/5 transition-all bg-white"
               value={guestData.email}
               onChange={(e) => setGuestData({...guestData, email: e.target.value})}
             />
@@ -324,7 +324,7 @@ Thank you for choosing EcoGen. We look forward to hosting you.
           <textarea 
             placeholder="Special requirements?" 
             rows={3} 
-            className="w-full border border-gray-200 p-4 rounded-xl outline-none font-semibold focus:border-forest focus:ring-4 focus:ring-forest/5 transition-all bg-white resize-none"
+            className="w-full border border-gray-200 p-3 md:p-4 rounded-xl outline-none font-semibold focus:border-forest focus:ring-4 focus:ring-forest/5 transition-all bg-white resize-none"
             value={guestData.req}
             onChange={(e) => setGuestData({...guestData, req: e.target.value})}
           ></textarea>
@@ -343,8 +343,8 @@ Thank you for choosing EcoGen. We look forward to hosting you.
 
   return (
     <div className={`bg-white rounded-[2rem] md:rounded-[3rem] shadow-2xl overflow-hidden ${className}`}>
-      <div className="p-8 md:p-10 border-b border-gray-100 bg-ivory">
-        <h3 className="font-serif text-3xl md:text-4xl italic font-bold text-charcoal">Book Your Stay</h3>
+      <div className="p-6 md:p-10 border-b border-gray-100 bg-ivory">
+        <h3 className="font-serif text-2xl md:text-4xl italic font-bold text-charcoal">Book Your Stay</h3>
         <div className="flex items-center gap-2 mt-3 font-sans">
           <Star className="w-4 h-4 text-forest fill-current" />
           <span className="font-bold text-charcoal text-sm">5.0</span>
@@ -352,7 +352,8 @@ Thank you for choosing EcoGen. We look forward to hosting you.
         </div>
       </div>
       
-      <div className="p-6 md:p-8 space-y-8 text-left">
+      {/* Reduced padding for mobile to p-4, md:p-8 */}
+      <div className="p-4 md:p-8 space-y-8 text-left">
         <div className="grid grid-cols-2 gap-px bg-gray-200 border border-gray-200 rounded-2xl overflow-hidden">
           <button onClick={() => setShowCalendar(!showCalendar)} className="bg-white p-4 md:p-6 text-center hover:bg-sand/30 transition">
             <span className="block text-[9px] font-black uppercase text-gray-300 tracking-widest mb-1 font-sans">In</span>
@@ -365,10 +366,10 @@ Thank you for choosing EcoGen. We look forward to hosting you.
         </div>
 
         {showCalendar && (
-          <div className="border border-gray-100 rounded-3xl p-6 bg-white shadow-inner animate-in slide-in-from-top-4">
+          <div className="border border-gray-100 rounded-3xl p-4 md:p-6 bg-white shadow-inner animate-in slide-in-from-top-4">
             <div className="flex justify-between items-center mb-6">
               <button onClick={prevMonth} className="p-2 hover:bg-gray-100 rounded-full"><ChevronLeft className="w-5 h-5" /></button>
-              <span className="font-serif font-bold italic text-lg">{currentMonth.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</span>
+              <span className="font-serif font-bold italic text-base md:text-lg">{currentMonth.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</span>
               <button onClick={nextMonth} className="p-2 hover:bg-gray-100 rounded-full"><ChevronRight className="w-5 h-5" /></button>
             </div>
             <div className="grid grid-cols-7 gap-1 text-center mb-2">
@@ -406,7 +407,7 @@ Thank you for choosing EcoGen. We look forward to hosting you.
                     key={day}
                     disabled={isPast || (isBooked && !isCheckoutAllowed)}
                     onClick={() => handleDateClick(day)}
-                    className={`calendar-day aspect-square flex items-center justify-center text-sm font-bold rounded-full transition-all relative z-10 
+                    className={`calendar-day aspect-square flex items-center justify-center text-xs md:text-sm font-bold rounded-full transition-all relative z-10 
                       ${isPast ? 'text-gray-200 cursor-not-allowed past' : 'hover:bg-sand'}
                       ${isBooked ? `booked ${isCheckoutAllowed ? 'checkout-allowed' : ''}` : ''}
                       ${isSelected ? 'bg-forest text-white shadow-lg z-20 hover:bg-forest selected' : ''}
@@ -424,14 +425,14 @@ Thank you for choosing EcoGen. We look forward to hosting you.
         )}
 
         {nights > 0 && (
-          <div className="bg-sand/20 p-6 md:p-8 rounded-3xl space-y-3 font-sans animate-in fade-in">
+          <div className="bg-sand/20 p-4 md:p-8 rounded-3xl space-y-3 font-sans animate-in fade-in">
             <div className="flex justify-between text-xs font-black text-gray-400 uppercase tracking-widest"><span>₹{PRICE_PER_NIGHT.toLocaleString()} x {nights} Nights</span><span>₹{(nights * PRICE_PER_NIGHT).toLocaleString()}</span></div>
             <div className="flex justify-between text-xs font-black text-gray-400 uppercase tracking-widest"><span>Service Fee</span><span>₹{SERVICE_FEE.toLocaleString()}</span></div>
             <div className="flex justify-between text-2xl md:text-3xl font-serif font-bold text-forest pt-6 border-t border-forest/10 italic"><span>Total</span><span>₹{totalCost.toLocaleString()}</span></div>
           </div>
         )}
 
-        <div className="bg-white border border-gray-100 p-6 rounded-3xl flex flex-col gap-2 shadow-sm font-sans">
+        <div className="bg-white border border-gray-100 p-4 md:p-6 rounded-3xl flex flex-col gap-2 shadow-sm font-sans">
           <span className="block text-[9px] font-black uppercase text-gray-300 tracking-widest font-sans">Occupancy</span>
           <div className="flex items-center gap-3">
             <input 

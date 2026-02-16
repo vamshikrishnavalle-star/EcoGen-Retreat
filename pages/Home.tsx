@@ -64,7 +64,7 @@ const Home: React.FC = () => {
   return (
     <div className="animate-in fade-in duration-700">
       {/* Hero */}
-      <div className="relative min-h-[100dvh] flex items-center justify-center py-20 px-6 lg:px-12 overflow-hidden">
+      <div className="relative min-h-[90vh] lg:min-h-[100dvh] flex items-center justify-center py-20 px-6 lg:px-12 overflow-hidden">
         <div className="absolute inset-0 z-0">
           <img 
             src="https://ecogenretreat.com/wp-content/uploads/2025/12/DSC01999-768x512.jpg" 
@@ -76,26 +76,26 @@ const Home: React.FC = () => {
         <div className="relative z-10 max-w-[1600px] mx-auto w-full grid grid-cols-1 xl:grid-cols-12 gap-10 xl:gap-16 items-center">
           <div className="xl:col-span-7 text-white text-center xl:text-left pt-16 xl:pt-0">
             <RevealSection>
-              <span className="inline-block px-5 py-2 rounded-full bg-forest/40 backdrop-blur-md border border-white/20 text-xs md:text-sm font-bold tracking-[0.4em] uppercase mb-6 md:mb-10 font-sans">
+              <span className="inline-block px-5 py-2 rounded-full bg-forest/40 backdrop-blur-md border border-white/20 text-[10px] md:text-sm font-bold tracking-[0.4em] uppercase mb-6 md:mb-10 font-sans">
                 KOHEDA EXCLUSIVE
               </span>
-              <h1 className="text-4xl sm:text-6xl lg:text-8xl leading-[1.1] font-bold mb-6 md:mb-10 italic tracking-tight text-white uppercase font-serif">
+              <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-8xl leading-[1.1] font-bold mb-6 md:mb-10 italic tracking-tight text-white uppercase font-serif">
                 BE A BUTTERFLY <br /> IN OUR PARADISE!
               </h1>
-              <p className="font-subtitle text-lg lg:text-2xl text-white/90 max-w-2xl mx-auto xl:mx-0 mb-8 md:mb-12 leading-relaxed italic">
+              <p className="font-subtitle text-base md:text-lg lg:text-2xl text-white/90 max-w-2xl mx-auto xl:mx-0 mb-8 md:mb-12 leading-relaxed italic">
                 A Premium Destination for Stays & Celebrations.
               </p>
-              <div className="flex flex-wrap gap-4 justify-center xl:justify-start font-sans">
-                <Link to="/booking" className="bg-forest text-white border border-forest px-8 py-3 md:px-10 md:py-4 rounded-full font-bold text-base md:text-lg hover:bg-gold hover:border-gold transition shadow-xl">
+              <div className="flex flex-col sm:flex-row gap-4 justify-center xl:justify-start font-sans">
+                <Link to="/booking" className="bg-forest text-white border border-forest px-8 py-4 rounded-full font-bold text-base md:text-lg hover:bg-gold hover:border-gold transition shadow-xl w-full sm:w-auto">
                   Book Now
                 </Link>
-                <Link to="/rooms" className="bg-white text-forest px-8 py-3 md:px-10 md:py-4 rounded-full font-bold text-base md:text-lg hover:bg-gold transition shadow-xl">
+                <Link to="/rooms" className="bg-white text-forest px-8 py-4 rounded-full font-bold text-base md:text-lg hover:bg-gold transition shadow-xl w-full sm:w-auto">
                   Explore Estate
                 </Link>
               </div>
             </RevealSection>
           </div>
-          <div className="xl:col-span-5 hidden lg:block">
+          <div className="xl:col-span-5 hidden xl:block">
             <RevealSection delay={200}>
               <BookingWidget />
             </RevealSection>
@@ -161,7 +161,7 @@ const Home: React.FC = () => {
         <RevealSection>
           <div className="max-w-[1600px] mx-auto px-4 md:px-12 text-center">
             <span className="text-forest uppercase tracking-[0.4em] text-sm font-black font-sans mb-4 block">TRANSFORMATION</span>
-            <h2 className="font-serif italic text-4xl md:text-6xl text-charcoal mb-8 md:mb-12">Day to Night</h2>
+            <h2 className="font-serif italic text-3xl md:text-6xl text-charcoal mb-8 md:mb-12">Day to Night</h2>
             
             <div 
               className="relative rounded-[2rem] md:rounded-[3rem] overflow-hidden shadow-2xl group cursor-pointer h-[350px] md:h-[650px] border border-gray-100"
@@ -174,7 +174,7 @@ const Home: React.FC = () => {
               />
               <div className="absolute inset-0 bg-black/10 group-hover:bg-black/0 transition-colors duration-500"></div>
               <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                <div className="bg-white/30 backdrop-blur-md px-6 py-3 rounded-full text-white font-bold uppercase tracking-widest border border-white/40 shadow-lg animate-pulse text-sm">
+                <div className="bg-white/30 backdrop-blur-md px-6 py-3 rounded-full text-white font-bold uppercase tracking-widest border border-white/40 shadow-lg animate-pulse text-xs md:text-sm">
                   Tap to Toggle View
                 </div>
               </div>
@@ -191,10 +191,10 @@ const Home: React.FC = () => {
         <RevealSection>
           <div className="max-w-4xl mx-auto text-center px-6">
             <span className="text-forest uppercase tracking-[0.4em] text-xs font-black font-sans mb-6 block">OUR PHILOSOPHY</span>
-            <h2 className="font-serif italic text-3xl md:text-6xl text-charcoal mb-8 leading-tight">
+            <h2 className="font-serif italic text-2xl md:text-5xl lg:text-6xl text-charcoal mb-8 leading-tight">
               "We offer what modern life lacks: total silence, absolute privacy, and a landscape that responds only to you."
             </h2>
-            <p className="font-subtitle text-lg md:text-xl text-gray-500 italic">
+            <p className="font-subtitle text-base md:text-xl text-gray-500 italic">
               Escape the noise. Reconnect with your inner circle in a space designed for slow living.
             </p>
           </div>
@@ -207,17 +207,18 @@ const Home: React.FC = () => {
           <RevealSection>
             <div className="text-center mb-16">
               <span className="text-forest uppercase tracking-[0.4em] text-xs font-black font-sans">Inside EcoGen</span>
-              <h2 className="font-serif italic text-4xl md:text-7xl mt-4 text-charcoal">Designed for Indulgence</h2>
+              <h2 className="font-serif italic text-3xl md:text-7xl mt-4 text-charcoal">Designed for Indulgence</h2>
             </div>
           </RevealSection>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          {/* Improved Grid for Tablet: sm:grid-cols-2 */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
             {[
               { img: "https://ecogenretreat.com/wp-content/uploads/2025/12/DSC02059-1024x683.jpg", title: "Grand Dining", mt: false },
               { img: "https://ecogenretreat.com/wp-content/uploads/2025/12/DSC02098-1024x683.jpg", title: "Elegant Details", mt: true },
               { img: "https://ecogenretreat.com/wp-content/uploads/2025/12/DSC02063-1024x683.jpg", title: "Lounge & Relax", mt: false }
             ].map((item, i) => (
-              <RevealSection key={i} delay={i * 150} className={item.mt ? 'md:mt-16' : ''}>
-                <div className="group relative overflow-hidden rounded-[2.5rem] h-[350px] md:h-[500px] shadow-lg">
+              <RevealSection key={i} delay={i * 150} className={item.mt ? 'lg:mt-16' : ''}>
+                <div className="group relative overflow-hidden rounded-[2rem] md:rounded-[2.5rem] h-[300px] md:h-[500px] shadow-lg">
                   <img src={item.img} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" alt={item.title} />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500">
                     <span className="absolute bottom-8 left-8 text-white font-serif italic text-2xl">{item.title}</span>
@@ -234,13 +235,13 @@ const Home: React.FC = () => {
         <div className="max-w-[1600px] mx-auto px-6 lg:px-12 text-center">
           <RevealSection>
             <span className="text-forest uppercase tracking-[0.4em] text-sm font-black font-sans mb-4 block">EXPLORE</span>
-            <h2 className="font-serif italic text-4xl md:text-6xl text-charcoal mb-12">Nearby Attractions</h2>
+            <h2 className="font-serif italic text-3xl md:text-6xl text-charcoal mb-12">Nearby Attractions</h2>
           </RevealSection>
           
           <div className="flex flex-wrap justify-center gap-8">
             {ATTRACTIONS.map((place, i) => (
-              <RevealSection key={i} delay={i * 100} className="w-full md:w-[calc(50%-1rem)] lg:w-[calc(25%-1.5rem)]">
-                <div className="group relative overflow-hidden rounded-[2.5rem] h-[350px] shadow-lg cursor-pointer">
+              <RevealSection key={i} delay={i * 100} className="w-full sm:w-[calc(50%-1rem)] lg:w-[calc(25%-1.5rem)]">
+                <div className="group relative overflow-hidden rounded-[2rem] md:rounded-[2.5rem] h-[280px] md:h-[350px] shadow-lg cursor-pointer">
                   <img 
                     src={place.img} 
                     onError={(e) => (e.currentTarget.src = 'https://images.unsplash.com/photo-1510798831971-661eb04b3739?q=80&w=600&auto=format&fit=crop')} 
@@ -248,9 +249,9 @@ const Home: React.FC = () => {
                     alt={place.title} 
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent">
-                    <div className="absolute bottom-8 left-8 text-left">
-                      <h4 className="text-white font-serif italic text-2xl mb-1">{place.title}</h4>
-                      <p className="text-white/80 text-sm font-sans font-bold uppercase tracking-widest">{place.time}</p>
+                    <div className="absolute bottom-6 left-6 md:bottom-8 md:left-8 text-left">
+                      <h4 className="text-white font-serif italic text-xl md:text-2xl mb-1">{place.title}</h4>
+                      <p className="text-white/80 text-xs md:text-sm font-sans font-bold uppercase tracking-widest">{place.time}</p>
                     </div>
                   </div>
                 </div>
@@ -266,12 +267,13 @@ const Home: React.FC = () => {
           <RevealSection>
             <div className="text-center mb-16">
               <span className="text-forest uppercase tracking-[0.4em] text-sm font-black font-sans">Guest Experiences</span>
-              <h2 className="font-serif italic text-4xl md:text-7xl mt-4 text-charcoal">What Our Guests Say</h2>
+              <h2 className="font-serif italic text-3xl md:text-7xl mt-4 text-charcoal">What Our Guests Say</h2>
             </div>
           </RevealSection>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          {/* Improved Grid for Tablet: sm:grid-cols-2 */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
             {REVIEWS.map((review, i) => (
-              <RevealSection key={i} delay={i * 100} className={i === 1 ? 'md:translate-y-8' : ''}>
+              <RevealSection key={i} delay={i * 100} className={i === 1 ? 'lg:translate-y-8' : ''}>
                 <div className="bg-white p-8 md:p-10 rounded-[2rem] md:rounded-[3rem] shadow-xl border border-gray-50 flex flex-col h-full">
                   <div className="flex gap-1 text-gold mb-6">
                     {Array.from({ length: 5 }).map((_, idx) => <Star key={idx} className="fill-current w-5 h-5" />)}

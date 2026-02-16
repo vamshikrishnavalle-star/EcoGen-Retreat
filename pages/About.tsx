@@ -31,7 +31,7 @@ const FAQS = [
 const About: React.FC = () => {
   return (
     <div className="py-24 md:py-40 px-6 md:px-20 bg-[#FDFBF7] text-charcoal min-h-screen animate-in fade-in duration-700">
-      <div className="max-w-6xl mx-auto space-y-16 md:space-y-32 mt-12">
+      <div className="max-w-6xl mx-auto space-y-16 md:space-y-32 mt-8 md:mt-12">
         <RevealSection>
           <div className="text-center space-y-8 md:space-y-10">
             <span className="text-forest uppercase tracking-[0.6em] text-sm font-black block font-sans">Our Essence</span>
