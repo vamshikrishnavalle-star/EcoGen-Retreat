@@ -1,5 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { MessageCircle, X, Send, Minimize2, User, Phone, CheckCircle, Loader2, Sparkles } from 'lucide-react';
+import { 
+  MessageCircle, X, Send, Minimize2, User, Phone, CheckCircle, 
+  Loader2, Sparkles, AlertTriangle, Wifi, ShieldCheck, Home,
+  RotateCcw, IndianRupee, Waves, Calendar, PhoneCall
+} from 'lucide-react';
 import { GOOGLE_SCRIPT_URL } from '../constants';
 
 interface Message {
@@ -12,44 +16,49 @@ interface Message {
 interface LeadData {
   name: string;
   phone: string;
-  query: string;
+  interest: string;
 }
 
 const FAQ_KEYWORDS: Record<string, string> = {
-  price: "Our pricing is ₹15,000 per night for the entire villa (up to 15 guests), plus a ₹2,500 service fee. This includes exclusive access to the pool, kitchen, and all amenities.",
-  cost: "The stay costs ₹15,000 per night + ₹2,500 service fee for the whole property.",
-  food: "You can bring your own food or use our fully equipped kitchen. We can also connect you with local catering services for events.",
-  kitchen: "Yes! We have a modern, fully equipped kitchen with a stove, fridge, microwave, and cookware available for your use.",
-  pool: "Yes, we have a beautiful private swimming pool that is exclusively yours during the stay.",
-  location: "We are located in Koheda(V), R.R. District, Telangana – right beside Anjali Film Studios. It's a peaceful spot just 10 mins from Ramoji Film City.",
-  capacity: "The villa has 5 premium bedrooms and comfortably sleeps 10-15 guests overnight. For day events, we can host significantly more people.",
-  guests: "Overnight stay capacity is 10-15 guests. For events/parties, please contact us for capacity details.",
-  checkin: "Standard Check-in: 2:00 PM | Check-out: 11:00 AM. Flexible timings may be available upon request.",
-  time: "Check-in is at 2:00 PM and Check-out is at 11:00 AM.",
-  amenities: "Enjoy our private pool, fire camp, open lawn, indoor games, 5 AC bedrooms, spacious hall, and kitchen.",
-  contact: "You can call us directly at +91 8106935999 or email ecogen9999@gmail.com.",
-  wedding: "EcoGen is a perfect intimate wedding venue! With our open lawn and elegant villa, we host beautiful ceremonies. Would you like a callback to discuss packages?",
-  events: "We host weddings, corporate retreats, birthday parties, and shoots. Let us know what you're planning!",
-  photoshoot: "Yes! Our aesthetic interiors and lush outdoor spaces are very popular for pre-wedding and lifestyle photoshoots.",
-  alcohol: "We allow alcohol consumption responsibly within the premises. Please ensure local laws and decorum are maintained.",
-  pet: "We are pet-friendly! Please let us know in advance if you are bringing furry friends.",
-  cancellation: "For cancellation policies, please contact our support team directly at +91 8106935999."
+  pricing: "The pricing for the entire villa is 15000 rupees per night (up to 15 guests). There is a one-time service fee of ₹2,500 per booking.",
+  price: "Our stay is priced at 15000 rupees per night for the full property, plus a ₹2,500 service charge.",
+  cost: "It costs 15000 rupees per night to rent the entire EcoGen Retreat.",
+  wifi: "Yes! We offer high-speed Wi-Fi throughout the villa and in the outdoor lawn areas, so you can stay connected while you relax.",
+  internet: "We provide reliable high-speed Wi-Fi for all our guests during their stay.",
+  room: "EcoGen features 5 Premium AC bedrooms, each designed with luxury linens, aesthetic interiors, and attached bathrooms for maximum comfort.",
+  stay: "We offer 5 luxury bedrooms, a massive event hall, a private pool, and a fully equipped kitchen for your exclusive use.",
+  cancellation: "Our policy: Full refund if cancelled 15 days prior; 50% refund if cancelled 7-14 days before check-in. Cancellations within 7 days of check-in are non-refundable.",
+  refund: "Refunds depend on the timing: 50% for cancellations 7+ days out. Less than 7 days is non-refundable.",
+  food: "We have a fully functional kitchen for self-catering. We can also recommend premium local catering partners for your events.",
+  kitchen: "Our kitchen is modern and fully equipped with a refrigerator, microwave, gas stove, and all necessary cookware.",
+  pool: "The private swimming pool is exclusive to your group. We maintain high hygiene standards with regular filtration.",
+  location: "Find us in Koheda(V), R.R. District, Telangana, right next to Anjali Film Studios. We are just 10 minutes from Ramoji Film City.",
+  capacity: "Overnight stays are perfect for 10-15 guests. For day events like weddings or parties, our lawn can accommodate much larger groups.",
+  checkin: "Check-in is at 2:00 PM and Check-out is at 11:00 AM. Early check-in may be possible depending on availability.",
+  photoshoot: "EcoGen is a favorite for pre-wedding and lifestyle shoots due to our aesthetic night lighting and lush greenery.",
+  alcohol: "Responsible alcohol consumption is allowed. We request guests to maintain decorum and respect the property rules.",
+  pet: "Yes, we are pet-friendly! Please inform us in advance if you're bringing your furry friends.",
+  attraction: "Nearby: Sanghi Temple (5 mins), Ramoji Film City (10 mins), Wonderla (15 mins), and Koheda Gutta (5 mins).",
+  ac: "All 5 of our premium bedrooms are fully air-conditioned for a comfortable stay.",
+  electricity: "We have full power backup facilities to ensure your celebration never stops."
 };
 
 const Chatbot: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
-  const [messages, setMessages] = useState<Message[]>([
+  const initialMessages: Message[] = [
     { 
       id: 1, 
       type: 'bot', 
-      text: "Hello! Welcome to EcoGen Retreat. How can I help you plan your getaway?",
-      options: ["💰 Pricing", "🏊 Amenities", "📅 Check Availability", "📞 Request Call Back"] 
+      text: "Welcome to EcoGen Retreat! I'm here to help you plan your stay. What would you like to know?",
+      options: ["Pricing", "Amenities", "Check Availability", "Request Call Back"] 
     }
-  ]);
+  ];
+  const [messages, setMessages] = useState<Message[]>(initialMessages);
   const [inputText, setInputText] = useState("");
-  const [leadStep, setLeadStep] = useState<'none' | 'name' | 'phone'>('none');
-  const [leadData, setLeadData] = useState<LeadData>({ name: '', phone: '', query: '' });
+  const [leadStep, setLeadStep] = useState<'none' | 'name' | 'phone' | 'interest'>('none');
+  const [leadData, setLeadData] = useState<LeadData>({ name: '', phone: '', interest: '' });
   const [isSending, setIsSending] = useState(false);
+  const [hasError, setHasError] = useState(false);
   
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -63,79 +72,91 @@ const Chatbot: React.FC = () => {
 
   const toggleChat = () => {
     setIsOpen(!isOpen);
+    if (!isOpen) setHasError(false);
+  };
+
+  const handleRefresh = () => {
+    setMessages(initialMessages);
+    setLeadStep('none');
+    setLeadData({ name: '', phone: '', interest: '' });
+    setHasError(false);
+    setIsSending(false);
   };
 
   const handleSend = async (text: string = inputText) => {
     if (!text.trim()) return;
 
-    // Add User Message
     const userMsg: Message = { id: Date.now(), type: 'user', text };
     setMessages(prev => [...prev, userMsg]);
     setInputText("");
+    setHasError(false);
 
-    // Simulate Bot Thinking
     setTimeout(() => {
       processResponse(text);
-    }, 600);
+    }, 500);
   };
 
   const processResponse = async (input: string) => {
-    const lowerInput = input.toLowerCase();
+    const cleanInput = input.toLowerCase().replace(/[^\w\s]/gi, ' ').trim();
 
-    // CANCEL FLOW
-    if (lowerInput === 'cancel' || lowerInput === 'stop') {
+    if (cleanInput === 'cancel' || cleanInput === 'stop' || cleanInput === 'reset') {
       setLeadStep('none');
-      addBotMessage("Okay, let me know if you have other questions!", ["🏊 Amenities", "💰 Pricing"]);
+      addBotMessage("Understood. How else can I help you?", ["Amenities", "Pricing", "Location"]);
       return;
     }
 
-    // LEAD CAPTURE FLOW
     if (leadStep === 'name') {
       setLeadData(prev => ({ ...prev, name: input }));
       setLeadStep('phone');
-      addBotMessage("Great! Please share your 10-digit phone number so we can reach you.");
+      addBotMessage(`Thanks, ${input}! Please provide your 10-digit mobile number.`);
       return;
     }
 
     if (leadStep === 'phone') {
-      // Basic validation
       const phoneClean = input.replace(/\D/g, '');
       if (phoneClean.length < 10) {
-        addBotMessage("That number seems a bit short. Please enter a valid 10-digit mobile number.");
+        addBotMessage("That number looks incorrect. Please enter a valid 10-digit phone number.");
         return;
       }
       setLeadData(prev => ({ ...prev, phone: input }));
+      setLeadStep('interest');
+      addBotMessage("One last thing—what is the occasion? (e.g., Weekend stay, Wedding, Birthday, or Shoot)");
+      return;
+    }
+
+    if (leadStep === 'interest') {
+      const finalLead = { ...leadData, interest: input };
+      setLeadData(finalLead);
       setLeadStep('none');
-      await submitLead(leadData.name, input);
+      await submitLead(finalLead);
       return;
     }
 
-    // TRIGGER LEAD CAPTURE
-    if (lowerInput.includes("call") || lowerInput.includes("talk") || lowerInput.includes("speak") || lowerInput === "📞 request call back") {
-      setLeadStep('name');
-      addBotMessage("I'd be happy to arrange a callback. What is your name?");
-      return;
-    }
-
-    if (lowerInput.includes("book") || lowerInput.includes("reserve") || lowerInput === "📅 check availability") {
-       addBotMessage("You can view live availability and book your stay directly here:", ["Book Now"]);
-       return;
-    }
-
-    // KEYWORD MATCHING
     let foundAnswer = null;
     for (const key in FAQ_KEYWORDS) {
-      if (lowerInput.includes(key)) {
+      if (cleanInput.includes(key)) {
         foundAnswer = FAQ_KEYWORDS[key];
         break;
       }
     }
 
     if (foundAnswer) {
-      addBotMessage(foundAnswer);
-    } else {
-      addBotMessage("I'm not quite sure about that. Would you like to speak to our team?", ["📞 Request Call Back", "🏊 Amenities", "💰 Pricing"]);
+      addBotMessage(foundAnswer, ["Check Availability", "Request Call Back"]);
+      return;
     }
+
+    if (cleanInput.includes("callback") || cleanInput === "request call back" || (cleanInput.includes("call") && (cleanInput.includes("me") || cleanInput.includes("back") || cleanInput.includes("team")))) {
+      setLeadStep('name');
+      addBotMessage("I'll have our team reach out to you. What is your name?");
+      return;
+    }
+
+    if (cleanInput.includes("book") || cleanInput.includes("reserve") || cleanInput.includes("availability")) {
+       addBotMessage("You can check dates and book instantly here:", ["Book Now"]);
+       return;
+    }
+
+    addBotMessage("I'm not sure about that specific detail. Would you like our manager to call you with the info?", ["Request Call Back", "Amenities", "Pricing"]);
   };
 
   const addBotMessage = (text: string, options?: string[]) => {
@@ -143,37 +164,55 @@ const Chatbot: React.FC = () => {
   };
 
   const handleOptionClick = (option: string) => {
-    if (option === "🔗 Go to Booking Page" || option === "Book Now") {
+    if (option === "Book Now") {
       window.location.hash = "#/booking";
+      setIsOpen(false);
       return;
     }
     handleSend(option);
   };
 
-  const submitLead = async (name: string, phone: string) => {
+  const getOptionIcon = (option: string) => {
+    const opt = option.toLowerCase();
+    if (opt.includes('pricing')) return <IndianRupee className="w-3.5 h-3.5" />;
+    if (opt.includes('amenities')) return <Waves className="w-3.5 h-3.5" />;
+    if (opt.includes('availability') || opt.includes('book')) return <Calendar className="w-3.5 h-3.5" />;
+    if (opt.includes('call back')) return <PhoneCall className="w-3.5 h-3.5" />;
+    return null;
+  };
+
+  const submitLead = async (data: LeadData) => {
     setIsSending(true);
-    addBotMessage("Connecting to our server...");
+    setHasError(false);
     
     try {
       const payload = {
         action: 'contact',
-        name: name,
+        name: data.name,
         email: 'chatbot_lead@ecogen.com', 
-        phone: phone,
-        subject: 'Chatbot Lead Capture',
-        message: 'User requested a callback via Chatbot conversation.'
+        phone: data.phone,
+        subject: `Chatbot Lead: ${data.interest}`,
+        message: `Interest: ${data.interest}\nUser requested callback via chatbot.`
       };
 
-      await fetch(GOOGLE_SCRIPT_URL, {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 12000); 
+
+      const response = await fetch(GOOGLE_SCRIPT_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain' },
-        body: JSON.stringify(payload)
+        body: JSON.stringify(payload),
+        signal: controller.signal
       });
+      
+      clearTimeout(timeoutId);
+      if (!response.ok) throw new Error('Failed');
 
-      addBotMessage("✅ Received! We'll call you shortly.");
-      setMessages(prev => [...prev, { id: Date.now() + 1, type: 'bot', text: "Anything else on your mind?", options: ["🏊 Amenities", "💰 Pricing", "📷 Photoshoot"] }]);
+      addBotMessage("✅ Great! Your request is submitted. Our team will call you shortly.");
+      setMessages(prev => [...prev, { id: Date.now() + 1, type: 'bot', text: "Can I help with anything else?", options: ["Amenities", "Pricing", "Location"] }]);
     } catch (error) {
-      addBotMessage("⚠️ Network error. Please call us at +91 8106935999.");
+      setHasError(true);
+      addBotMessage("⚠️ System is busy. Please call us directly at +91 8106935999 for instant booking.");
     } finally {
       setIsSending(false);
     }
@@ -181,41 +220,58 @@ const Chatbot: React.FC = () => {
 
   return (
     <>
-      {/* Toggle Button */}
+      {/* Floating Toggle */}
       <button
         onClick={toggleChat}
-        className={`fixed bottom-6 right-6 z-[60] bg-forest text-white p-4 rounded-full shadow-2xl hover:bg-gold transition-all duration-300 hover:scale-110 flex items-center justify-center group ${isOpen ? 'opacity-0 pointer-events-none scale-0' : 'opacity-100 scale-100'}`}
+        aria-label="Open Chat"
+        className={`fixed bottom-6 right-6 z-[60] bg-forest text-white p-4 sm:p-5 rounded-full shadow-2xl hover:bg-gold transition-all duration-300 hover:scale-110 flex items-center justify-center group ${isOpen ? 'opacity-0 scale-0' : 'opacity-100 scale-100'}`}
       >
         <MessageCircle className="w-7 h-7" />
-        <span className="absolute -top-1 -right-1 bg-red-500 w-3 h-3 rounded-full animate-pulse"></span>
-        <div className="absolute right-full mr-4 bg-white text-forest px-4 py-2 rounded-xl shadow-lg opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap text-sm font-bold pointer-events-none origin-right transform scale-95 group-hover:scale-100">
-          Chat with us!
-        </div>
+        <span className="absolute -top-1 -right-1 bg-red-500 w-3 h-3 rounded-full animate-pulse border-2 border-white"></span>
       </button>
 
-      {/* Chat Window */}
-      <div className={`fixed bottom-4 right-4 z-[60] w-[95vw] sm:w-[380px] bg-white rounded-[2rem] shadow-2xl overflow-hidden transition-all duration-500 origin-bottom-right flex flex-col border border-gray-100 ${isOpen ? 'scale-100 opacity-100 translate-y-0' : 'scale-75 opacity-0 translate-y-12 pointer-events-none'}`} style={{ maxHeight: '600px', height: '80vh' }}>
+      {/* Chat Container */}
+      <div 
+        className={`fixed bottom-0 right-0 sm:bottom-6 sm:right-6 z-[60] w-full sm:w-[400px] bg-white sm:rounded-[2.5rem] shadow-[0_20px_60px_-15px_rgba(0,0,0,0.3)] overflow-hidden transition-all duration-500 origin-bottom-right flex flex-col border-t sm:border border-gray-100 ${isOpen ? 'scale-100 opacity-100 translate-y-0' : 'scale-90 opacity-0 translate-y-10 pointer-events-none'}`} 
+        style={{ height: window.innerWidth < 640 ? '100%' : '700px', maxHeight: '100dvh' }}
+      >
         
         {/* Header */}
-        <div className="bg-forest p-5 flex justify-between items-center text-white relative overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-r from-forest to-[#1a2e25]"></div>
+        <div className="bg-forest p-5 flex justify-between items-center text-white relative overflow-hidden shrink-0">
+          <div className="absolute inset-0 bg-gradient-to-br from-forest via-[#1e2f26] to-midnightForest"></div>
           <div className="relative flex items-center gap-3">
-             <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center backdrop-blur-sm border border-white/20">
-                <Sparkles className="w-5 h-5 text-gold" />
+             <div className="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center backdrop-blur-md border border-white/20">
+                <Sparkles className="w-6 h-6 text-gold" />
              </div>
              <div>
-                <h3 className="font-bold font-serif italic text-lg tracking-wide">EcoGen Concierge</h3>
-                <p className="text-[10px] uppercase tracking-widest opacity-80 flex items-center gap-1.5 font-medium"><span className="w-1.5 h-1.5 bg-green-400 rounded-full animate-pulse"></span> Always Active</p>
+                <h3 className="font-bold font-serif text-xl tracking-wide">EcoGen Concierge</h3>
+                <p className="text-[9px] uppercase tracking-widest opacity-80 flex items-center gap-1.5 font-black">
+                  <span className="w-2 h-2 bg-green-400 rounded-full animate-pulse shadow-[0_0_8px_rgba(74,222,128,0.5)]"></span> Online
+                </p>
              </div>
           </div>
-          <button onClick={() => setIsOpen(false)} className="relative hover:bg-white/10 p-2 rounded-full transition"><Minimize2 className="w-5 h-5" /></button>
+          <div className="flex items-center gap-2 relative">
+            <button 
+              onClick={handleRefresh} 
+              title="Refresh Chat"
+              className="hover:bg-white/10 p-2 rounded-full transition-colors"
+            >
+              <RotateCcw className="w-5 h-5 opacity-80" />
+            </button>
+            <button 
+              onClick={() => setIsOpen(false)} 
+              className="hover:bg-white/10 p-2 rounded-full transition-colors"
+            >
+              {window.innerWidth < 640 ? <X className="w-7 h-7" /> : <Minimize2 className="w-6 h-6" />}
+            </button>
+          </div>
         </div>
 
-        {/* Messages Area */}
-        <div className="flex-grow overflow-y-auto p-4 space-y-4 bg-sand/20 scrollbar-hide">
+        {/* Messages */}
+        <div className="flex-grow overflow-y-auto p-5 space-y-5 bg-sand/10 scrollbar-hide">
           {messages.map((msg) => (
-            <div key={msg.id} className={`flex ${msg.type === 'user' ? 'justify-end' : 'justify-start'} animate-in slide-in-from-bottom-2 fade-in duration-300`}>
-              <div className={`max-w-[85%] p-4 rounded-2xl shadow-sm text-[15px] leading-relaxed font-medium ${
+            <div key={msg.id} className={`flex ${msg.type === 'user' ? 'justify-end' : 'justify-start'} animate-in slide-in-from-bottom-3 duration-300`}>
+              <div className={`max-w-[88%] p-4 rounded-3xl shadow-sm text-[15px] leading-relaxed font-medium ${
                 msg.type === 'user' 
                   ? 'bg-forest text-white rounded-tr-none' 
                   : 'bg-white text-charcoal border border-gray-100 rounded-tl-none'
@@ -225,52 +281,58 @@ const Chatbot: React.FC = () => {
             </div>
           ))}
           {messages.length > 0 && messages[messages.length - 1].options && (
-            <div className="flex flex-wrap gap-2 mt-2 ml-1 animate-in fade-in duration-500 delay-150">
+            <div className="flex flex-wrap gap-2.5 mt-2 animate-in fade-in slide-in-from-left-2 duration-500">
               {messages[messages.length - 1].options!.map((opt, idx) => (
                 <button 
                   key={idx} 
                   onClick={() => handleOptionClick(opt)}
-                  className="bg-white border border-gold/40 text-forestDeep text-[11px] font-bold uppercase tracking-wider px-4 py-2.5 rounded-xl hover:bg-gold hover:text-white transition-all shadow-sm hover:shadow-md transform hover:-translate-y-0.5"
+                  className="bg-white border border-forest/10 text-forest font-bold text-[11px] uppercase tracking-wider px-5 py-3 rounded-2xl hover:bg-gold hover:text-white hover:border-gold transition-all shadow-sm hover:shadow-md transform hover:-translate-y-0.5 flex items-center gap-2"
                 >
+                  {getOptionIcon(opt)}
                   {opt}
                 </button>
               ))}
             </div>
           )}
           {isSending && (
-            <div className="flex justify-start animate-in fade-in">
-               <div className="bg-white p-3 px-4 rounded-2xl rounded-tl-none border border-gray-100 flex items-center gap-3 text-sm text-gray-500 shadow-sm">
-                  <Loader2 className="w-4 h-4 animate-spin text-gold" /> 
-                  <span className="text-xs font-bold uppercase tracking-wider">Processing...</span>
+            <div className="flex justify-start">
+               <div className="bg-white p-4 rounded-3xl rounded-tl-none border border-gray-100 flex items-center gap-3 text-xs font-bold text-gray-400">
+                  <Loader2 className="w-4 h-4 animate-spin text-gold" /> Typing...
                </div>
             </div>
+          )}
+          {hasError && (
+             <div className="bg-red-50 text-red-600 p-4 rounded-2xl border border-red-100 flex items-center gap-3 text-xs font-bold">
+               <AlertTriangle className="w-4 h-4" /> Connection issue. Please call +91 8106935999.
+             </div>
           )}
           <div ref={messagesEndRef} />
         </div>
 
-        {/* Input Area */}
-        <div className="p-4 bg-white border-t border-gray-100">
+        {/* Input */}
+        <div className="p-5 bg-white border-t border-gray-100 pb-10 sm:pb-5 shrink-0">
            <form 
             onSubmit={(e) => { e.preventDefault(); handleSend(); }}
-            className="flex items-center gap-2 relative"
+            className="flex items-center gap-3 relative"
            >
              <input 
                type="text" 
-               className="flex-grow bg-sand/30 border border-transparent rounded-2xl px-5 py-3.5 focus:border-gold/30 focus:bg-white focus:ring-4 focus:ring-gold/10 outline-none text-charcoal font-medium placeholder:text-gray-400 transition-all text-sm"
-               placeholder={leadStep === 'name' ? "Enter your name..." : leadStep === 'phone' ? "Enter phone number..." : "Ask us anything..."}
+               className="flex-grow bg-sand/30 border border-transparent rounded-2xl px-6 py-4 focus:border-gold/30 focus:bg-white focus:ring-4 focus:ring-gold/5 outline-none text-charcoal font-semibold placeholder:text-gray-400 transition-all text-[15px]"
+               placeholder={leadStep !== 'none' ? "Please answer above..." : "Type your question..."}
                value={inputText}
                onChange={(e) => setInputText(e.target.value)}
+               disabled={isSending}
              />
              <button 
                type="submit" 
                disabled={!inputText.trim() || isSending}
-               className="w-12 h-12 bg-forest text-white rounded-2xl flex items-center justify-center hover:bg-gold transition-all shadow-md disabled:opacity-50 disabled:cursor-not-allowed hover:shadow-lg active:scale-95"
+               className="w-14 h-14 bg-forest text-white rounded-2xl flex items-center justify-center hover:bg-gold transition-all shadow-lg disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
              >
-               <Send className="w-5 h-5 ml-0.5" />
+               <Send className="w-6 h-6 ml-0.5" />
              </button>
            </form>
-           <div className="text-center mt-2">
-             <span className="text-[9px] text-gray-300 uppercase tracking-widest font-black">Powered by EcoGen</span>
+           <div className="text-center mt-4">
+             <span className="text-[10px] text-gray-300 uppercase tracking-[0.3em] font-black">Powered by EcoGen Concierge</span>
            </div>
         </div>
       </div>

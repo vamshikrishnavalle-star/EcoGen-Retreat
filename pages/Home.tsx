@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Star, Waves, Flame, Trees, Club, UtensilsCrossed, LayoutTemplate } from 'lucide-react';
 import BookingWidget from '../components/BookingWidget';
 import RevealSection from '../components/RevealSection';
+import WeatherWidget from '../components/WeatherWidget';
 import { REVIEWS } from '../constants';
 
 const Home: React.FC = () => {
@@ -76,15 +77,26 @@ const Home: React.FC = () => {
         <div className="relative z-10 max-w-[1600px] mx-auto w-full grid grid-cols-1 xl:grid-cols-12 gap-10 xl:gap-16 items-center">
           <div className="xl:col-span-7 text-white text-center xl:text-left pt-16 xl:pt-0">
             <RevealSection>
-              <span className="inline-block px-5 py-2 rounded-full bg-forest/40 backdrop-blur-md border border-white/20 text-[10px] md:text-sm font-bold tracking-[0.4em] uppercase mb-6 md:mb-10 font-sans">
-                KOHEDA EXCLUSIVE
-              </span>
+              <div className="flex flex-wrap items-center justify-center xl:justify-start gap-4 mb-6 md:mb-10">
+                <span className="inline-block px-5 py-2 rounded-full bg-forest/40 backdrop-blur-md border border-white/20 text-[10px] md:text-sm font-bold tracking-[0.4em] uppercase font-sans">
+                  KOHEDA EXCLUSIVE
+                </span>
+                <div className="hidden md:block">
+                  <WeatherWidget />
+                </div>
+              </div>
+              
               <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-8xl leading-[1.1] font-bold mb-6 md:mb-10 italic tracking-tight text-white uppercase font-serif">
                 BE A BUTTERFLY <br /> IN OUR PARADISE!
               </h1>
               <p className="font-subtitle text-base md:text-lg lg:text-2xl text-white/90 max-w-2xl mx-auto xl:mx-0 mb-8 md:mb-12 leading-relaxed italic">
                 A Premium Destination for Stays & Celebrations.
               </p>
+              
+              <div className="block md:hidden mb-10 mx-auto max-w-[280px]">
+                <WeatherWidget />
+              </div>
+
               <div className="flex flex-col sm:flex-row gap-4 justify-center xl:justify-start font-sans">
                 <Link to="/booking" className="bg-forest text-white border border-forest px-8 py-4 rounded-full font-bold text-base md:text-lg hover:bg-gold hover:border-gold transition shadow-xl w-full sm:w-auto">
                   Book Now
