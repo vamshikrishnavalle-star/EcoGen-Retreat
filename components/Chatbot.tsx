@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { 
   MessageCircle, X, Send, Minimize2, User, Phone, CheckCircle, 
   Loader2, Sparkles, AlertTriangle, Wifi, ShieldCheck, Home,
-  RotateCcw, IndianRupee, Waves, Calendar, PhoneCall
+  RotateCcw, IndianRupee, Waves, Calendar, PhoneCall, Mail, ClipboardList
 } from 'lucide-react';
 import { GOOGLE_SCRIPT_URL } from '../constants';
 
@@ -15,9 +15,13 @@ interface Message {
 
 interface LeadData {
   name: string;
+  email: string;
   phone: string;
-  interest: string;
+  subject: string;
+  message: string;
 }
+
+type LeadStep = 'none' | 'name' | 'phone' | 'subject' | 'email' | 'message';
 
 const FAQ_KEYWORDS: Record<string, string> = {
   pricing: "The pricing for the entire villa is 15000 rupees per night (up to 15 guests). There is a one-time service fee of ₹2,500 per booking.",
@@ -55,8 +59,8 @@ const Chatbot: React.FC = () => {
   ];
   const [messages, setMessages] = useState<Message[]>(initialMessages);
   const [inputText, setInputText] = useState("");
-  const [leadStep, setLeadStep] = useState<'none' | 'name' | 'phone' | 'interest'>('none');
-  const [leadData, setLeadData] = useState<LeadData>({ name: '', phone: '', interest: '' });
+  const [leadStep, setLeadStep] = useState<LeadStep>('none');
+  const [leadData, setLeadData] = useState<LeadData>({ name: '', email: '', phone: '', subject: '', message: '' });
   const [isSending, setIsSending] = useState(false);
   const [hasError, setHasError] = useState(false);
   
@@ -78,7 +82,7 @@ const Chatbot: React.FC = () => {
   const handleRefresh = () => {
     setMessages(initialMessages);
     setLeadStep('none');
-    setLeadData({ name: '', phone: '', interest: '' });
+    setLeadData({ name: '', email: '', phone: '', subject: '', message: '' });
     setHasError(false);
     setIsSending(false);
   };
@@ -97,44 +101,81 @@ const Chatbot: React.FC = () => {
   };
 
   const processResponse = async (input: string) => {
-    const cleanInput = input.toLowerCase().replace(/[^\w\s]/gi, ' ').trim();
+    const cleanInput = input.toLowerCase().trim();
 
+    // 1. Check for reset commands
     if (cleanInput === 'cancel' || cleanInput === 'stop' || cleanInput === 'reset') {
-      setLeadStep('none');
-      addBotMessage("Understood. How else can I help you?", ["Amenities", "Pricing", "Location"]);
+      handleRefresh();
+      addBotMessage("Chat reset. How can I help you?", ["Amenities", "Pricing", "Location"]);
       return;
     }
 
-    if (leadStep === 'name') {
-      setLeadData(prev => ({ ...prev, name: input }));
-      setLeadStep('phone');
-      addBotMessage(`Thanks, ${input}! Please provide your 10-digit mobile number.`);
-      return;
-    }
-
-    if (leadStep === 'phone') {
-      const phoneClean = input.replace(/\D/g, '');
-      if (phoneClean.length < 10) {
-        addBotMessage("That number looks incorrect. Please enter a valid 10-digit phone number.");
-        return;
+    // 2. Handle Lead Capture Flow
+    if (leadStep !== 'none') {
+      switch (leadStep) {
+        case 'name':
+          setLeadData(prev => ({ ...prev, name: input }));
+          setLeadStep('phone');
+          addBotMessage("Thank you! Please share your 10-digit mobile number.");
+          break;
+        case 'phone':
+          const phoneDigits = input.replace(/\D/g, '');
+          if (phoneDigits.length < 10) {
+            addBotMessage("Please enter a valid 10-digit phone number.");
+          } else {
+            setLeadData(prev => ({ ...prev, phone: input }));
+            setLeadStep('subject');
+            addBotMessage("What brings you to EcoGen today?", ["Weekend Stay", "Wedding / Event", "Corporate Retreat", "Other"]);
+          }
+          break;
+        case 'subject':
+          setLeadData(prev => ({ ...prev, subject: input }));
+          setLeadStep('email');
+          addBotMessage("Got it! To send you the details, please provide your Email Address.");
+          break;
+        case 'email':
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input)) {
+            addBotMessage("That doesn't look like a valid email. Please try again.");
+          } else {
+            setLeadData(prev => ({ ...prev, email: input }));
+            setLeadStep('message');
+            addBotMessage("Lastly, please type any specific message or requirements you have.");
+          }
+          break;
+        case 'message':
+          const finalLead = { ...leadData, message: input };
+          setLeadData(finalLead);
+          setLeadStep('none');
+          await submitLead(finalLead);
+          break;
       }
-      setLeadData(prev => ({ ...prev, phone: input }));
-      setLeadStep('interest');
-      addBotMessage("One last thing—what is the occasion? (e.g., Weekend stay, Wedding, Birthday, or Shoot)");
       return;
     }
 
-    if (leadStep === 'interest') {
-      const finalLead = { ...leadData, interest: input };
-      setLeadData(finalLead);
-      setLeadStep('none');
-      await submitLead(finalLead);
+    // 3. Check for specific triggers (fixed collision check)
+    const isCallbackRequest = 
+      cleanInput.includes("callback") || 
+      cleanInput.includes("call back") || 
+      cleanInput === "request call back" ||
+      (cleanInput.includes("call") && (cleanInput.includes("me") || cleanInput.includes("team") || cleanInput.includes("back")));
+
+    if (isCallbackRequest) {
+      setLeadStep('name');
+      addBotMessage("I'll have our team reach out to you. First, what is your Full Name?");
       return;
     }
 
+    // 4. Check for booking triggers
+    if (cleanInput.includes("book") || cleanInput.includes("reserve") || cleanInput.includes("availability")) {
+       addBotMessage("You can check dates and book instantly here:", ["Book Now"]);
+       return;
+    }
+
+    // 5. Check FAQ Keywords with Word Boundaries
     let foundAnswer = null;
     for (const key in FAQ_KEYWORDS) {
-      if (cleanInput.includes(key)) {
+      const regex = new RegExp(`\\b${key}\\b`, 'i');
+      if (regex.test(cleanInput)) {
         foundAnswer = FAQ_KEYWORDS[key];
         break;
       }
@@ -145,18 +186,8 @@ const Chatbot: React.FC = () => {
       return;
     }
 
-    if (cleanInput.includes("callback") || cleanInput === "request call back" || (cleanInput.includes("call") && (cleanInput.includes("me") || cleanInput.includes("back") || cleanInput.includes("team")))) {
-      setLeadStep('name');
-      addBotMessage("I'll have our team reach out to you. What is your name?");
-      return;
-    }
-
-    if (cleanInput.includes("book") || cleanInput.includes("reserve") || cleanInput.includes("availability")) {
-       addBotMessage("You can check dates and book instantly here:", ["Book Now"]);
-       return;
-    }
-
-    addBotMessage("I'm not sure about that specific detail. Would you like our manager to call you with the info?", ["Request Call Back", "Amenities", "Pricing"]);
+    // 6. Fallback
+    addBotMessage("I'm still learning! Would you like to request a call back from our team to get more details?", ["Request Call Back", "Amenities", "Pricing"]);
   };
 
   const addBotMessage = (text: string, options?: string[]) => {
@@ -178,7 +209,11 @@ const Chatbot: React.FC = () => {
     if (opt.includes('amenities')) return <Waves className="w-3.5 h-3.5" />;
     if (opt.includes('availability') || opt.includes('book')) return <Calendar className="w-3.5 h-3.5" />;
     if (opt.includes('call back')) return <PhoneCall className="w-3.5 h-3.5" />;
-    return null;
+    if (opt.includes('stay')) return <Home className="w-3.5 h-3.5" />;
+    if (opt.includes('event') || opt.includes('wedding')) return <Sparkles className="w-3.5 h-3.5" />;
+    if (opt.includes('retreat')) return <ClipboardList className="w-3.5 h-3.5" />;
+    if (opt.includes('other')) return <Mail className="w-3.5 h-3.5" />;
+    return <ClipboardList className="w-3.5 h-3.5" />;
   };
 
   const submitLead = async (data: LeadData) => {
@@ -189,30 +224,25 @@ const Chatbot: React.FC = () => {
       const payload = {
         action: 'contact',
         name: data.name,
-        email: 'chatbot_lead@ecogen.com', 
+        email: data.email,
         phone: data.phone,
-        subject: `Chatbot Lead: ${data.interest}`,
-        message: `Interest: ${data.interest}\nUser requested callback via chatbot.`
+        subject: data.subject,
+        message: data.message + "\n\n(Lead captured via Chatbot)"
       };
-
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 12000); 
 
       const response = await fetch(GOOGLE_SCRIPT_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain' },
-        body: JSON.stringify(payload),
-        signal: controller.signal
+        body: JSON.stringify(payload)
       });
       
-      clearTimeout(timeoutId);
       if (!response.ok) throw new Error('Failed');
 
-      addBotMessage("✅ Great! Your request is submitted. Our team will call you shortly.");
-      setMessages(prev => [...prev, { id: Date.now() + 1, type: 'bot', text: "Can I help with anything else?", options: ["Amenities", "Pricing", "Location"] }]);
+      addBotMessage("✅ Excellent! Your details have been submitted. Our team will contact you shortly.");
+      setMessages(prev => [...prev, { id: Date.now() + 1, type: 'bot', text: "Is there anything else I can assist you with today?", options: ["Amenities", "Pricing", "Location"] }]);
     } catch (error) {
       setHasError(true);
-      addBotMessage("⚠️ System is busy. Please call us directly at +91 8106935999 for instant booking.");
+      addBotMessage("⚠️ System is currently busy. Please call us directly at +91 8106935999 for immediate assistance.");
     } finally {
       setIsSending(false);
     }
@@ -220,7 +250,6 @@ const Chatbot: React.FC = () => {
 
   return (
     <>
-      {/* Floating Toggle */}
       <button
         onClick={toggleChat}
         aria-label="Open Chat"
@@ -230,13 +259,10 @@ const Chatbot: React.FC = () => {
         <span className="absolute -top-1 -right-1 bg-red-500 w-3 h-3 rounded-full animate-pulse border-2 border-white"></span>
       </button>
 
-      {/* Chat Container */}
       <div 
         className={`fixed bottom-0 right-0 sm:bottom-6 sm:right-6 z-[60] w-full sm:w-[400px] bg-white sm:rounded-[2.5rem] shadow-[0_20px_60px_-15px_rgba(0,0,0,0.3)] overflow-hidden transition-all duration-500 origin-bottom-right flex flex-col border-t sm:border border-gray-100 ${isOpen ? 'scale-100 opacity-100 translate-y-0' : 'scale-90 opacity-0 translate-y-10 pointer-events-none'}`} 
         style={{ height: window.innerWidth < 640 ? '100%' : '700px', maxHeight: '100dvh' }}
       >
-        
-        {/* Header */}
         <div className="bg-forest p-5 flex justify-between items-center text-white relative overflow-hidden shrink-0">
           <div className="absolute inset-0 bg-gradient-to-br from-forest via-[#1e2f26] to-midnightForest"></div>
           <div className="relative flex items-center gap-3">
@@ -251,30 +277,20 @@ const Chatbot: React.FC = () => {
              </div>
           </div>
           <div className="flex items-center gap-2 relative">
-            <button 
-              onClick={handleRefresh} 
-              title="Refresh Chat"
-              className="hover:bg-white/10 p-2 rounded-full transition-colors"
-            >
+            <button onClick={handleRefresh} title="Refresh Chat" className="hover:bg-white/10 p-2 rounded-full transition-colors">
               <RotateCcw className="w-5 h-5 opacity-80" />
             </button>
-            <button 
-              onClick={() => setIsOpen(false)} 
-              className="hover:bg-white/10 p-2 rounded-full transition-colors"
-            >
+            <button onClick={() => setIsOpen(false)} className="hover:bg-white/10 p-2 rounded-full transition-colors">
               {window.innerWidth < 640 ? <X className="w-7 h-7" /> : <Minimize2 className="w-6 h-6" />}
             </button>
           </div>
         </div>
 
-        {/* Messages */}
         <div className="flex-grow overflow-y-auto p-5 space-y-5 bg-sand/10 scrollbar-hide">
           {messages.map((msg) => (
             <div key={msg.id} className={`flex ${msg.type === 'user' ? 'justify-end' : 'justify-start'} animate-in slide-in-from-bottom-3 duration-300`}>
               <div className={`max-w-[88%] p-4 rounded-3xl shadow-sm text-[15px] leading-relaxed font-medium ${
-                msg.type === 'user' 
-                  ? 'bg-forest text-white rounded-tr-none' 
-                  : 'bg-white text-charcoal border border-gray-100 rounded-tl-none'
+                msg.type === 'user' ? 'bg-forest text-white rounded-tr-none' : 'bg-white text-charcoal border border-gray-100 rounded-tl-none'
               }`}>
                 {msg.text}
               </div>
@@ -297,7 +313,7 @@ const Chatbot: React.FC = () => {
           {isSending && (
             <div className="flex justify-start">
                <div className="bg-white p-4 rounded-3xl rounded-tl-none border border-gray-100 flex items-center gap-3 text-xs font-bold text-gray-400">
-                  <Loader2 className="w-4 h-4 animate-spin text-gold" /> Typing...
+                  <Loader2 className="w-4 h-4 animate-spin text-gold" /> Submitting...
                </div>
             </div>
           )}
@@ -309,25 +325,24 @@ const Chatbot: React.FC = () => {
           <div ref={messagesEndRef} />
         </div>
 
-        {/* Input */}
         <div className="p-5 bg-white border-t border-gray-100 pb-10 sm:pb-5 shrink-0">
-           <form 
-            onSubmit={(e) => { e.preventDefault(); handleSend(); }}
-            className="flex items-center gap-3 relative"
-           >
+           <form onSubmit={(e) => { e.preventDefault(); handleSend(); }} className="flex items-center gap-3 relative">
              <input 
                type="text" 
                className="flex-grow bg-sand/30 border border-transparent rounded-2xl px-6 py-4 focus:border-gold/30 focus:bg-white focus:ring-4 focus:ring-gold/5 outline-none text-charcoal font-semibold placeholder:text-gray-400 transition-all text-[15px]"
-               placeholder={leadStep !== 'none' ? "Please answer above..." : "Type your question..."}
+               placeholder={
+                 leadStep === 'name' ? "Enter Full Name..." : 
+                 leadStep === 'phone' ? "Enter Phone Number..." :
+                 leadStep === 'subject' ? "Choose Interest..." :
+                 leadStep === 'email' ? "Enter Email Address..." :
+                 leadStep === 'message' ? "Type your message..." :
+                 "Type your question..."
+               }
                value={inputText}
                onChange={(e) => setInputText(e.target.value)}
                disabled={isSending}
              />
-             <button 
-               type="submit" 
-               disabled={!inputText.trim() || isSending}
-               className="w-14 h-14 bg-forest text-white rounded-2xl flex items-center justify-center hover:bg-gold transition-all shadow-lg disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
-             >
+             <button type="submit" disabled={!inputText.trim() || isSending} className="w-14 h-14 bg-forest text-white rounded-2xl flex items-center justify-center hover:bg-gold transition-all shadow-lg disabled:opacity-40 disabled:cursor-not-allowed shrink-0">
                <Send className="w-6 h-6 ml-0.5" />
              </button>
            </form>
