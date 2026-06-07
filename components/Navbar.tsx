@@ -36,36 +36,36 @@ const Navbar: React.FC = () => {
 
   const navLinks = [
     { name: 'Home', path: '/' },
-    { name: 'Rooms & Stay', path: '/rooms' },
-    { name: 'Events', path: '/events' },
+    { name: 'About Us', path: '/about' },
+    { name: 'The Retreat', path: '/rooms' },
+    { name: 'Experiences', path: '/events' },
     { name: 'Gallery', path: '/gallery' },
-    { name: 'About', path: '/about' },
     { name: 'Contact', path: '/contact' },
   ];
 
   return (
     <>
-      <nav className={`fixed w-full z-50 px-6 lg:px-16 transition-all duration-700 cubic-bezier(0.22, 1, 0.36, 1) ${navClass}`}>
+      <nav id="nav-header" className={`fixed w-full z-50 px-6 lg:px-16 transition-all duration-700 cubic-bezier(0.22, 1, 0.36, 1) ${navClass}`}>
         <div className="max-w-[1600px] mx-auto flex justify-between items-center">
-          <Link to="/" className={`font-serif italic text-3xl md:text-4xl font-bold transition-colors tracking-tighter ${logoClass}`}>
-            EcoGen
+          <Link id="nav-logo" to="/" className={`font-serif italic text-2xl md:text-3xl font-bold transition-colors tracking-tighter ${logoClass}`}>
+            EcoGen Retreat
           </Link>
 
-          <div className="hidden lg:flex items-center space-x-12">
+          <div className="hidden lg:flex items-center space-x-10">
             {navLinks.map((link) => (
               <Link 
                 key={link.name}
                 to={link.path} 
-                className={`text-[14px] font-extrabold uppercase tracking-[0.2em] transition-all opacity-90 hover:opacity-100 ${linkClass}`}
+                className={`text-[13px] font-extrabold uppercase tracking-[0.2em] transition-all opacity-90 hover:opacity-100 ${linkClass}`}
               >
                 {link.name}
               </Link>
             ))}
             <Link 
               to="/booking" 
-              className={`px-10 py-3.5 rounded-full text-sm font-black uppercase tracking-widest transition shadow-2xl ${buttonClass}`}
+              className={`px-8 py-3 rounded-full text-xs font-black uppercase tracking-widest transition shadow-2xl ${buttonClass}`}
             >
-              Book Stay
+              Book Your Stay
             </Link>
           </div>
 
@@ -78,12 +78,12 @@ const Navbar: React.FC = () => {
       {/* Mobile Menu */}
       <div className={`fixed inset-0 bg-white z-[60] flex flex-col p-8 transition-transform duration-500 ease-in-out ${isOpen ? 'translate-x-0' : 'translate-x-full'} shadow-2xl`}>
         <div className="flex justify-between items-center mb-12">
-          <span className="font-serif italic text-4xl font-bold text-forest">EcoGen</span>
+          <span className="font-serif italic text-3xl font-bold text-forest">EcoGen Retreat</span>
           <button onClick={toggleMenu} className="w-14 h-14 rounded-full bg-forest text-white flex items-center justify-center hover:bg-forestDeep transition-all shadow-xl hover:scale-110 hover:rotate-90 group">
             <X className="w-8 h-8 group-hover:scale-110 transition-transform" />
           </button>
         </div>
-        <div className="flex flex-col space-y-8 text-3xl sm:text-4xl font-serif italic font-bold text-charcoal">
+        <div className="flex flex-col space-y-6 text-2xl sm:text-3xl font-serif italic font-bold text-charcoal">
           {navLinks.map((link) => (
             <Link 
               key={link.name}
@@ -98,9 +98,9 @@ const Navbar: React.FC = () => {
         <Link 
           to="/booking"
           onClick={toggleMenu}
-          className="mt-auto w-full bg-forest text-white py-6 rounded-2xl font-black uppercase tracking-widest text-lg shadow-xl hover:bg-forestDeep transition-colors text-center"
+          className="mt-auto w-full bg-forest text-white py-5 rounded-2xl font-black uppercase tracking-widest text-base shadow-xl hover:bg-forestDeep transition-colors text-center"
         >
-          Check Availability
+          Book Your Stay
         </Link>
       </div>
     </>

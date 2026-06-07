@@ -6,25 +6,25 @@
     <title>EcoGen Retreat</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Libre+Baskerville:wght@400;700&family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300..700;1,300..700&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Libre+Baskerville:wght@400;700&family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
       tailwind.config = {
         theme: {
           extend: {
             colors: { 
-              sand: '#F3F0E7', 
-              ivory: '#FFFEFA', 
-              forest: '#2D4438', 
-              forestDeep: '#111111', 
-              gold: '#C7B586', 
+              sand: '#F3EFE6', 
+              ivory: '#FAF8F2', 
+              forest: '#2F5D50', 
+              forestDeep: '#204138', 
+              gold: '#C8B27D', 
               charcoal: '#222222', 
-              sage: '#35504A', 
-              midnightForest: '#0a120e' 
+              sage: '#607A5F', 
+              midnightForest: '#0f1f1b' 
             },
             fontFamily: { 
               sans: ['Inter', 'sans-serif'], 
-              serif: ['"Playfair Display"', 'serif'], 
+              serif: ['"Cormorant Garamond"', '"Playfair Display"', 'serif'], 
               subtitle: ['"Libre Baskerville"', 'serif'] 
             }
           }
@@ -34,7 +34,7 @@
     <style>
       /* Smooth scrolling and base overrides */
       html { scroll-behavior: smooth; }
-      body { background-color: #FFFEFA; color: #222222; -webkit-font-smoothing: antialiased; }
+      body { background-color: #FAF8F2; color: #222222; -webkit-font-smoothing: antialiased; }
       
       /* GHL Overrides & Typography */
       .ghl-ecogen-root { background: #FFFEFA !important; color: #222222 !important; -webkit-font-smoothing: antialiased; position: relative; width: 100%; overflow-x: hidden; }
@@ -113,9 +113,11 @@
   }
 }
 </script>
+<link rel="stylesheet" href="/index.css">
 </head>
   <body>
     <div id="root"></div>
     <script type="module" src="./index.tsx"></script>
-  </body>
+  <script type="module" src="/index.tsx"></script>
+</body>
 </html>

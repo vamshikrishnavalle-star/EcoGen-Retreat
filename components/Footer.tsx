@@ -9,70 +9,96 @@ const Footer: React.FC = () => {
   ];
 
   return (
-    <footer className="bg-[#131F19] text-white py-16 md:py-32 px-6 lg:px-20 font-sans border-t border-white/5">
+    <footer className="bg-midnightForest text-white py-16 md:py-24 px-6 lg:px-20 font-sans border-t border-white/5">
       <div className="max-w-[1600px] mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-12 lg:gap-20">
-        {/* Brand */}
-        <div className="lg:col-span-4 space-y-6 md:space-y-8">
-          <h2 className="italic font-bold text-5xl md:text-6xl tracking-tighter font-serif">EcoGen</h2>
-          <p className="font-serif italic text-lg md:text-xl opacity-60 leading-relaxed max-w-sm">
-            "The luxury of silence, delivered exclusively to you."
+        
+        {/* Column 1: Brand & Layout Navigation */}
+        <div className="lg:col-span-4 space-y-6">
+          <h2 className="italic font-bold text-4xl md:text-5xl tracking-tighter font-serif text-white">EcoGen Retreat</h2>
+          <p className="text-sm opacity-70 leading-relaxed max-w-sm">
+            An exclusive, private eco-centric luxury resort in Koheda, Telangana, combining absolute comfort, pristine silence, and total privacy for your stays and celebrations.
           </p>
+          <div className="pt-2 grid grid-cols-2 gap-2 text-sm">
+            <Link to="/about" className="opacity-80 hover:text-gold transition font-semibold">About Us</Link>
+            <Link to="/rooms" className="opacity-80 hover:text-gold transition font-semibold">The Retreat</Link>
+            <Link to="/events" className="opacity-80 hover:text-gold transition font-semibold">Experiences</Link>
+            <Link to="/gallery" className="opacity-80 hover:text-gold transition font-semibold">Gallery</Link>
+          </div>
         </div>
 
-        {/* Navigation */}
-        <div className="lg:col-span-2 space-y-8 md:space-y-10">
-          <span className="text-[11px] font-black uppercase tracking-[0.3em] text-gold block mb-8">Navigation</span>
-          <ul className="space-y-4">
-            {['Rooms & Stay', 'Events', 'Gallery', 'Contact'].map((item) => (
-              <li key={item}>
-                <Link to={`/${item.split(' ')[0].toLowerCase()}`} className="text-sm font-bold uppercase tracking-widest hover:text-gold transition-colors block">
-                  {item}
-                </Link>
-              </li>
-            ))}
+        {/* Column 2: Experiences */}
+        <div className="lg:col-span-4 space-y-6">
+          <span className="text-[11px] font-black uppercase tracking-[0.3em] text-gold block mb-2">Experiences</span>
+          <ul className="space-y-4 font-sans text-sm">
+            <li>
+              <Link to="/booking" className="opacity-80 hover:text-gold transition block">
+                Weekend Getaways
+              </Link>
+            </li>
+            <li>
+              <Link to="/booking" className="opacity-80 hover:text-gold transition block">
+                Family Vacations
+              </Link>
+            </li>
+            <li>
+              <Link to="/booking" className="opacity-80 hover:text-gold transition block">
+                Pool Parties & Celebrations
+              </Link>
+            </li>
+            <li>
+              <Link to="/booking" className="opacity-80 hover:text-gold transition block">
+                Corporate Retreats
+              </Link>
+            </li>
           </ul>
         </div>
 
-        {/* Contact */}
-        <div className="lg:col-span-4 space-y-8 md:space-y-10">
-          <span className="text-[11px] font-black uppercase tracking-[0.3em] text-gold block mb-8">Contact</span>
-          <ul className="space-y-6">
-            <li className="flex items-start gap-4">
-              <MapPin className="w-5 h-5 text-gold shrink-0 mt-1" />
+        {/* Column 3: Contact */}
+        <div className="lg:col-span-4 space-y-6">
+          <span className="text-[11px] font-black uppercase tracking-[0.3em] text-gold block mb-2">Contact</span>
+          <ul className="space-y-5 text-sm">
+            <li className="flex items-start gap-3">
+              <MapPin className="w-5 h-5 text-gold shrink-0 mt-0.5" />
               <a 
                 href="https://maps.app.goo.gl/KxQXFr7JmMT9HSSf6" 
                 target="_blank" 
                 rel="noreferrer"
-                className="text-[15px] font-medium opacity-90 hover:text-gold transition-colors leading-relaxed"
+                className="opacity-80 hover:text-gold transition leading-relaxed"
               >
-                Beside Anjali film studios, Koheda(V), R.R. District, Telangana 501513.
+                Beside Anjali Film Studios, Koheda (V), R.R. District, Telangana 501513, India
               </a>
             </li>
-            <li className="flex items-center gap-4">
+            <li className="flex items-center gap-3">
               <Phone className="w-5 h-5 text-gold shrink-0" />
-              <span className="text-[15px] font-medium opacity-90">+91 8106935999</span>
+              <a href="tel:+918106935999" className="opacity-80 hover:text-gold transition">+91 8106935999</a>
             </li>
-            <li className="flex items-center gap-4">
+            <li className="flex items-center gap-3">
               <Mail className="w-5 h-5 text-gold shrink-0" />
-              <span className="text-[15px] font-medium opacity-90">ecogen9999@gmail.com</span>
+              <a href="mailto:ecogen9999@gmail.com" className="opacity-80 hover:text-gold transition">ecogen9999@gmail.com</a>
             </li>
           </ul>
         </div>
 
-        {/* Social & Legal */}
-        <div className="lg:col-span-2 space-y-8 md:space-y-10">
-          <span className="text-[11px] font-black uppercase tracking-[0.3em] text-gold block mb-8">Follow</span>
-          <div className="flex gap-4 mb-8 md:mb-12">
+      </div>
+
+      {/* Bottom Bar with correct tagline */}
+      <div className="max-w-[1600px] mx-auto mt-16 pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-6">
+        <div className="flex flex-col md:flex-row items-center gap-4">
+          <p className="text-[11px] font-black uppercase tracking-[0.2em] opacity-40 font-sans">
+            © {new Date().getFullYear()} EcoGen Retreat. All rights reserved.
+          </p>
+          <div className="flex gap-4">
             {socialLinks.map(({ Icon, href }, i) => (
-              <a key={i} href={href} target="_blank" rel="noreferrer" className="w-11 h-11 border border-white/10 rounded-full flex items-center justify-center transition-all hover:bg-white/5 hover:border-gold hover:text-gold">
-                <Icon className="w-5 h-5" />
+              <a key={i} href={href} target="_blank" rel="noreferrer" className="text-white hover:text-gold transition-colors opacity-40 hover:opacity-100">
+                <Icon className="w-4 h-4" />
               </a>
             ))}
           </div>
-          <p className="text-[10px] font-black uppercase tracking-[0.2em] opacity-30 leading-relaxed">
-            © 2025 EcoGen Retreat.
-          </p>
         </div>
+        
+        <span className="font-serif italic text-gold text-base md:text-xl font-semibold tracking-wide drop-shadow">
+          Be a Butterfly in Our Paradise
+        </span>
       </div>
     </footer>
   );
