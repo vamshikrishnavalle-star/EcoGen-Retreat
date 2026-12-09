@@ -1,20 +1,20 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# EcoGen Retreat — AI Automation Ecosystem
 
-# Run and deploy your AI Studio app
+Client web platform and intelligent business automation ecosystem featuring integrated booking, CRM lead pipelines, and automated multi-channel follow-ups.
 
-This contains everything you need to run your app locally.
+- **Live Website:** https://www.ecogenretreat.com/
 
-View your app in AI Studio: https://ai.studio/apps/14d02b9b-06fe-4d7c-baca-5e02c422cd64
+---
 
-## Run Locally
+## Key Features
 
-**Prerequisites:**  Node.js
+- **Integrated Booking & Lead Capture:** Built-in reservation and inquiry workflows connected directly to CRM pipelines.
+- **Automated Follow-Up Messaging & Email:** Triggered messaging and email sequences for rapid customer engagement.
+- **AI & Workflow Orchestration:** Automated data routing and business operations pipelines.
 
+---
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+## Tech Stack
+
+- **Platform & CRM:** GoHighLevel
+- **Automation & AI:** n8n, Google AI Studio, Python
