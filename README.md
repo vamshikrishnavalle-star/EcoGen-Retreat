@@ -1,20 +1,48 @@
-# EcoGen Retreat — AI Automation Ecosystem
+# EcoGen Retreat — Full-Stack Booking Platform & AI Automation
 
-Client web platform and intelligent business automation ecosystem featuring integrated booking, CRM lead pipelines, and automated multi-channel follow-ups.
+Production client web application and automated booking/CRM ecosystem built for **EcoGen Retreat**.
 
 - **Live Website:** https://www.ecogenretreat.com/
 
 ---
 
-## Key Features
+## ✨ Key Features
 
-- **Integrated Booking & Lead Capture:** Built-in reservation and inquiry workflows connected directly to CRM pipelines.
-- **Automated Follow-Up Messaging & Email:** Triggered messaging and email sequences for rapid customer engagement.
-- **AI & Workflow Orchestration:** Automated data routing and business operations pipelines.
+- **Multi-Step Booking Engine:** Custom reservation and inquiry flow (`BookingWidget.tsx`, `BookingPage.tsx`) synced to Google Apps Script & CRM pipelines.
+- **Interactive Retreat Experience:** Gallery lightbox, room showcases, events, live weather widget (`WeatherWidget.tsx`), and an integrated client-facing chatbot (`Chatbot.tsx`).
+- **Automated CRM & Follow-Up:** Lead capture routed through GoHighLevel, n8n workflows, and Google Apps Script for instant confirmation and multi-channel follow-up.
 
 ---
 
-## Tech Stack
+## 🏗️ System Architecture
 
-- **Platform & CRM:** GoHighLevel
-- **Automation & AI:** n8n, Google AI Studio, Python
+```mermaid
+flowchart LR
+    A["React + TypeScript + Vite Frontend"] --> B["Multi-Step Booking & Inquiry Forms"]
+    B --> C["Google Apps Script Webhook"]
+    C --> D["GoHighLevel CRM + n8n Workflows"]
+    D --> E["Automated Email / SMS Follow-Ups"]
+```
+
+---
+
+## 🛠️ Tech Stack
+
+- **Frontend:** React, TypeScript, Vite (`App.tsx`, `pages/`, `components/`)
+- **Backend / Integration:** Google Apps Script (`GOOGLE_APPS_SCRIPT.js`), GoHighLevel CRM
+- **Automation:** n8n, Python
+
+---
+
+## 💻 Local Development
+
+```bash
+npm install
+npm run dev
+```
+
+---
+
+## 👨‍💻 Author
+
+**Vamshi Krishna Valle** — [github.com/vamshikrishnavalle-star](https://github.com/vamshikrishnavalle-star)
